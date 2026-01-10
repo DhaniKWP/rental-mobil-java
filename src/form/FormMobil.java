@@ -101,7 +101,31 @@ public class FormMobil extends javax.swing.JFrame {
         return false;
     }
 
-    
+    private void cari() {
+    try {
+        String sql = "SELECT * FROM mobil WHERE merk LIKE ?";
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setString(1, "%" + txtCari.getText().trim() + "%");
+
+        ResultSet rs = ps.executeQuery();
+
+        while (rs.next()) {
+            model.addRow(new Object[]{
+                rs.getInt("id_mobil"),
+                rs.getString("plat_nomor"),
+                rs.getString("merk"),
+                rs.getString("tipe"),
+                rs.getInt("tahun"),
+                rs.getInt("harga_sewa_per_hari"),
+                rs.getString("status")
+            });
+        }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, e.getMessage());
+    }
+}
+
     
     private void resetForm() {
         txtPlat.setText("");
@@ -117,6 +141,14 @@ public class FormMobil extends javax.swing.JFrame {
         btnUbah.setEnabled(false);
         btnHapus.setEnabled(false);
     }
+    
+    private void refresh() {
+        model = (DefaultTableModel) tblMobil.getModel();
+        model.setRowCount(0);
+        loadData();
+    }
+
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -147,6 +179,9 @@ public class FormMobil extends javax.swing.JFrame {
         txtPlat = new javax.swing.JTextField();
         txtTahun = new javax.swing.JTextField();
         cmbStatus = new javax.swing.JComboBox<>();
+        txtCari = new javax.swing.JTextField();
+        bntCari = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setBackground(new java.awt.Color(102, 204, 255));
@@ -229,6 +264,20 @@ public class FormMobil extends javax.swing.JFrame {
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
+        bntCari.setText("Cari");
+        bntCari.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bntCariActionPerformed(evt);
+            }
+        });
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -270,14 +319,27 @@ public class FormMobil extends javax.swing.JFrame {
                                         .addGap(12, 12, 12)
                                         .addComponent(txtPlat, javax.swing.GroupLayout.PREFERRED_SIZE, 199, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                 .addGap(39, 39, 39)
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 401, Short.MAX_VALUE)))))
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                                    .addGroup(jPanel1Layout.createSequentialGroup()
+                                        .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 243, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(bntCari)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(btnRefresh)
+                                        .addGap(0, 0, Short.MAX_VALUE)))))))
                 .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel8)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel8)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(bntCari)
+                        .addComponent(btnRefresh)))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -311,7 +373,7 @@ public class FormMobil extends javax.swing.JFrame {
                     .addComponent(btnUbah)
                     .addComponent(btnHapus)
                     .addComponent(btnReset))
-                .addContainerGap(22, Short.MAX_VALUE))
+                .addContainerGap(17, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -526,6 +588,27 @@ public class FormMobil extends javax.swing.JFrame {
         resetForm();
     }//GEN-LAST:event_btnResetActionPerformed
 
+    private void bntCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bntCariActionPerformed
+        // TODO add your handling code here:
+        if (!txtCari.getText().trim().isEmpty()) {
+            model = (DefaultTableModel) tblMobil.getModel();
+            model.setRowCount(0);
+            cari();
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Masukkan merk mobil yang ingin dicari!",
+                "Notifikasi",
+                JOptionPane.WARNING_MESSAGE
+            );
+        }
+    }//GEN-LAST:event_bntCariActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        // TODO add your handling code here:
+        refresh();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -562,7 +645,9 @@ public class FormMobil extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton bntCari;
     private javax.swing.JButton btnHapus;
+    private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnReset;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
@@ -577,6 +662,7 @@ public class FormMobil extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tblMobil;
+    private javax.swing.JTextField txtCari;
     private javax.swing.JTextField txtHarga;
     private javax.swing.JTextField txtMerk;
     private javax.swing.JTextField txtPlat;
